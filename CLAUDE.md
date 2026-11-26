@@ -33,7 +33,7 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 - **Task statuses:** `OPEN`, `IN_PROGRESS`, `IN_REVIEW`, `RESOLVED`, `DONE` (the old README mentions `CLOSED`; the code does not have it).
 - **Task fields:** id, title, description, status, deadline, completedAt, assignedEmployee, assignedBy. **No priority field.**
 - **User fields:** id, name, email, username, password, role, manager (self-reference = team structure).
-- **JWT** (`service/JwtService.java`): HS256 via `Keys.hmacShaKeyFor(secretKey.getBytes())` — the raw UTF-8 bytes of `jwt.secret`, not Base64-decoded. Subject = `username`, claim `role`, expiry 1 hour. The copilot must validate tokens the same way.
+- **JWT** (`service/JwtService.java`): HMAC via `Keys.hmacShaKeyFor(secretKey.getBytes())` — the raw UTF-8 bytes of `jwt.secret`, not Base64-decoded. jjwt picks the algorithm from the key length (32–47 bytes → HS256, 48–63 → HS384, 64+ → HS512; the current local secret gives HS512). Subject = `username`, claim `role`, expiry 1 hour. The copilot must validate tokens the same way.
 - **Endpoints:**
   - Users: `POST /users/login`, `POST /users/logout`, `GET /users/me`, `GET /users`, `GET /users/{id}`, `GET /users/employees`, `GET /users/team`, `POST /users`
   - Tasks: `GET /tasks`, `GET /tasks/my-tasks`, `GET /tasks/{taskId}`, `POST /tasks`, `PATCH /tasks/{taskId}/status`
@@ -48,7 +48,7 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 
 - Planning done: PRD v0.3, ADR-0001/0002/0003.
 - Copilot foundation (priority step 1) built: JWT auth, Spring client, conversations/messages/audit_log + Alembic migration, tests, Dockerfile. See `staffy-copilot/README.md`.
-- LLM provider: must be free (no budget for paid API credit). Anthropic API needs prepaid credit, so it is out for now.
+- LLM provider: Google Gemini free tier (no budget for paid API credit), called through its OpenAI-compatible API so the provider can be swapped via env vars. Verified 2026-11-27: `gemini-3.5-flash-lite` works with tool calling (~2s); `gemini-3.8-flash` / `gemini-flash-latest` returned 503 "high demand" on the free tier; `gemini-2.5-flash` is closed to new keys.
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
 - Git is clean and pushed (as of 2026-11-26). Run `git status` at the start of each session anyway.
 
@@ -76,7 +76,7 @@ Deferred until after v1: Flyway/Postgres migration of the Spring backend, full t
 
 ## Open questions (ask the owner when relevant)
 
-1. LLM provider for M2: needs a free tier (see Current status).
+1. ~~LLM provider~~ — decided: Gemini free tier (see Current status).
 2. Hosting: which VPS provider for production.
 3. Should tasks get a `priority` field (helps "what should I work on today?")?
 4. What can the `HR` role do, and should the copilot treat it like ADMIN, MANAGER or EMPLOYEE?

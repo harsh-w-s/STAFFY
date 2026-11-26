@@ -9,7 +9,7 @@ import pytest
 from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_SECRET = "test-secret-that-is-at-least-32-bytes-long!"
+TEST_SECRET = "test-secret-" + "x" * 52  # 64 bytes: long enough for HS512 without warnings
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env").get(
     "TEST_DATABASE_URL"
 )
@@ -28,12 +28,13 @@ def make_token(
     *,
     secret: str = TEST_SECRET,
     expires_in: int = 3600,
+    algorithm: str = "HS256",
     **extra,
 ) -> str:
     """Mint a token shaped like the ones Spring's JwtService issues."""
     now = int(time.time())
     claims = {"sub": username, "role": role, "iat": now, "exp": now + expires_in, **extra}
-    return jwt.encode(claims, secret.encode("utf-8"), algorithm="HS256")
+    return jwt.encode(claims, secret.encode("utf-8"), algorithm=algorithm)
 
 
 def auth(username: str = "alice", role: str = "EMPLOYEE") -> dict[str, str]:

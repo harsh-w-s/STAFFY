@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from staffy_copilot.config import Settings, get_settings
 
 ROLES = {"ADMIN", "HR", "MANAGER", "EMPLOYEE"}
+HMAC_ALGORITHMS = ["HS256", "HS384", "HS512"]
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -25,13 +26,14 @@ class CurrentUser:
 def decode_token(token: str, secret: str) -> dict[str, Any]:
     """Decode a Spring-issued token.
 
-    Spring signs with HS256 using the secret's raw UTF-8 bytes (see JwtService.java),
-    so we verify the same way. Raises jwt.InvalidTokenError on any problem.
+    Spring signs with the secret's raw UTF-8 bytes (see JwtService.java). jjwt picks the
+    HMAC strength from the key length: HS256 for 32-47 bytes, HS384 for 48-63, HS512 for 64+.
+    Only HMAC algorithms are accepted. Raises jwt.InvalidTokenError on any problem.
     """
     return jwt.decode(
         token,
         secret.encode("utf-8"),
-        algorithms=["HS256"],
+        algorithms=HMAC_ALGORITHMS,
         options={"require": ["sub", "exp"]},
     )
 

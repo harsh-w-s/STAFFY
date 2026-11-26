@@ -1,4 +1,5 @@
 import jwt
+import pytest
 
 from tests.conftest import TEST_SECRET, make_token
 
@@ -24,7 +25,7 @@ async def test_expired_token_is_401(client):
 
 
 async def test_wrong_secret_is_401(client):
-    token = make_token(secret="a-completely-different-secret-of-32-bytes!")
+    token = make_token(secret="a-different-secret-" + "y" * 46)
     response = await client.get("/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid token"
@@ -48,9 +49,10 @@ async def test_token_without_expiry_is_401(client):
     assert response.status_code == 401
 
 
-def test_decodes_token_signed_like_spring():
-    # Spring signs HS256 with the secret's raw UTF-8 bytes; make_token does the same.
+@pytest.mark.parametrize("algorithm", ["HS256", "HS384", "HS512"])
+def test_accepts_every_hmac_strength_jjwt_may_choose(algorithm):
+    # jjwt picks HS256/384/512 from the secret's length (64+ byte secrets give HS512).
     from staffy_copilot.auth import decode_token
 
-    token = make_token("bob", "EMPLOYEE")
+    token = make_token("bob", "EMPLOYEE", algorithm=algorithm)
     assert decode_token(token, TEST_SECRET)["sub"] == "bob"

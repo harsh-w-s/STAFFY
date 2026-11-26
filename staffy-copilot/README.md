@@ -4,7 +4,7 @@ AI copilot service for Staffy, built with Python 3.12 and FastAPI. See [ADR-0002
 
 ## How it works
 
-- **No login of its own.** The React app sends the same JWT it got from the Spring backend. The copilot verifies it with the shared `JWT_SECRET` (HS256, raw secret bytes, same as Spring's `JwtService`) and reads the username and role from it.
+- **No login of its own.** The React app sends the same JWT it got from the Spring backend. The copilot verifies it with the shared `JWT_SECRET` (raw secret bytes, same as Spring's `JwtService`; HS256/384/512 depending on secret length, as jjwt chooses) and reads the username and role from it.
 - **Acts as the user, never as itself.** Calls to Staffy go through `StaffyClient`, which forwards the user's own token, so Spring enforces every permission. The copilot never touches Staffy's database.
 - **Own database** (PostgreSQL, SQLAlchemy 2.0 async, Alembic migrations) with three tables:
   - `conversations`, owned by a username and visible only to that user
