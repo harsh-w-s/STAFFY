@@ -2,13 +2,12 @@ package com.staffy.app.service;
 
 import com.staffy.app.model.User;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.security.Key;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Service
@@ -38,9 +37,8 @@ public class JwtService {
     }
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey); // decoding key stored in application properties file as
-        // it is stored as BASE64 encoded
-        return Keys.hmacShaKeyFor(secretKey.getBytes());
+        // The secret is used as raw UTF-8 bytes (not Base64-decoded). The copilot validates tokens the same way.
+        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
 
