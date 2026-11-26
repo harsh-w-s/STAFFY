@@ -48,7 +48,7 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 
 - Planning done: PRD v0.3, ADR-0001/0002/0003.
 - Copilot foundation (priority step 1) built: JWT auth, Spring client, conversations/messages/audit_log + Alembic migration, tests, Dockerfile. See `staffy-copilot/README.md`.
-- LLM provider decided: Anthropic (Claude API key, separate from a Claude Pro subscription).
+- LLM provider: must be free (no budget for paid API credit). Anthropic API needs prepaid credit, so it is out for now.
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
 - Git is clean and pushed (as of 2026-11-26). Run `git status` at the start of each session anyway.
 
@@ -76,7 +76,7 @@ Deferred until after v1: Flyway/Postgres migration of the Spring backend, full t
 
 ## Open questions (ask the owner when relevant)
 
-1. ~~LLM provider~~ — decided: Anthropic.
+1. LLM provider for M2: needs a free tier (see Current status).
 2. Hosting: which VPS provider for production.
 3. Should tasks get a `priority` field (helps "what should I work on today?")?
 4. What can the `HR` role do, and should the copilot treat it like ADMIN, MANAGER or EMPLOYEE?
