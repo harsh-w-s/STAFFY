@@ -21,7 +21,7 @@ An internal work-management platform (users, roles, Jira-like task tracking), be
 ```
 staffy-backend/    Spring Boot 3.5, Java 17, Spring Security + JWT (jjwt 0.12.5), JPA, MySQL
 staffy-frontend/   React + Vite, React Router, Axios, Tailwind (stays React — ADR-0001)
-staffy-copilot/    FastAPI AI service — NOT STARTED (M1)
+staffy-copilot/    FastAPI AI service (Python 3.12, uv, SQLAlchemy async, Alembic, Postgres) — foundation built
 docs/              PRD, ADRs
 infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 .github/           PR template; CI workflows later
@@ -33,7 +33,7 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 - **Task statuses:** `OPEN`, `IN_PROGRESS`, `IN_REVIEW`, `RESOLVED`, `DONE` (the old README mentions `CLOSED`; the code does not have it).
 - **Task fields:** id, title, description, status, deadline, completedAt, assignedEmployee, assignedBy. **No priority field.**
 - **User fields:** id, name, email, username, password, role, manager (self-reference = team structure).
-- **JWT** (`service/JwtService.java`): HS256 via `Keys.hmacShaKeyFor(secretKey.getBytes())` — the raw bytes of `jwt.secret`, not Base64-decoded (a decoded `keyBytes` variable exists but is unused). Subject = `username`, claim `role`, expiry 1 hour. The copilot must validate tokens the same way.
+- **JWT** (`service/JwtService.java`): HS256 via `Keys.hmacShaKeyFor(secretKey.getBytes())` — the raw UTF-8 bytes of `jwt.secret`, not Base64-decoded. Subject = `username`, claim `role`, expiry 1 hour. The copilot must validate tokens the same way.
 - **Endpoints:**
   - Users: `POST /users/login`, `POST /users/logout`, `GET /users/me`, `GET /users`, `GET /users/{id}`, `GET /users/employees`, `GET /users/team`, `POST /users`
   - Tasks: `GET /tasks`, `GET /tasks/my-tasks`, `GET /tasks/{taskId}`, `POST /tasks`, `PATCH /tasks/{taskId}/status`
@@ -44,9 +44,11 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
   - No real tests (only the default `AppApplicationTests`).
   - `application.properties` has a comment containing an old JWT-secret-looking string — remove it. Production must use a newly generated `JWT_SECRET`, never the old one (it is in git history).
 
-## Current status (as of 2026-11-26)
+## Current status (as of 2026-11-27)
 
 - Planning done: PRD v0.3, ADR-0001/0002/0003.
+- Copilot foundation (priority step 1) built: JWT auth, Spring client, conversations/messages/audit_log + Alembic migration, tests, Dockerfile. See `staffy-copilot/README.md`.
+- LLM provider decided: Anthropic (Claude API key, separate from a Claude Pro subscription).
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
 - Git is clean and pushed (as of 2026-11-26). Run `git status` at the start of each session anyway.
 
@@ -74,7 +76,7 @@ Deferred until after v1: Flyway/Postgres migration of the Spring backend, full t
 
 ## Open questions (ask the owner when relevant)
 
-1. LLM provider for M2 (Gemini, OpenAI, Anthropic).
+1. ~~LLM provider~~ — decided: Anthropic.
 2. Hosting: which VPS provider for production.
 3. Should tasks get a `priority` field (helps "what should I work on today?")?
 4. What can the `HR` role do, and should the copilot treat it like ADMIN, MANAGER or EMPLOYEE?
