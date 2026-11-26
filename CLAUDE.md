@@ -2,17 +2,12 @@
 
 Read this first in every session. It is the handover for this project.
 
-## Who you're working with
+## How to work in this repo
 
-Harsh is the owner and only developer. He is a Java/Spring backend developer moving into AI engineering, and Staffy is his main portfolio project for AI engineer job applications.
-
-**How to work with him (important):**
-- **He is learning, not just shipping.** He wants to understand every step and learn professional software engineering practices along the way.
-- **Learn → build, just in time.** Before a new concept or tool (Alembic, SSE, tool calling…), explain the *one* concept needed for the current task in simple language, with an analogy and a short example, then build it. Don't front-load a whole course.
-- **He makes the decisions.** Propose options with trade-offs and a recommendation; wait for his choice on anything architectural or hard to undo.
-- **He writes the core pieces himself** (data models, the agent loop). For those, guide and review rather than writing everything. Boilerplate and config you can write, but explain what each part does.
-- Use Java/Spring analogies — he knows that world well (SQLAlchemy ≈ Hibernate, Alembic ≈ Flyway, Pydantic ≈ DTOs + Bean Validation, `Depends()` ≈ Spring DI, pytest ≈ JUnit).
-- Be direct and honest. Point out mistakes plainly. Keep explanations short and digestible.
+- **Plan, get approval, then build.** For each piece of work, give a short plan (what changes, which files, any decisions needed). Once the owner approves, implement it fully yourself — don't hand coding tasks back.
+- **Ask only for real decisions** (architecture, anything hard to undo, anything needing an account, key or payment). Otherwise make sensible choices and note them.
+- **Speed matters.** Current goal: a hosted, polished, demo-ready v1 within about a day. Prefer the simplest thing that works; don't gold-plate.
+- After each milestone, give a short plain-language summary of what was built and how it works, so the owner can explain it in interviews.
 
 ## What Staffy is
 
@@ -47,46 +42,37 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 - **Known problems (fix in M0):**
   - Schema managed by `ddl-auto=update` (no migrations); MySQL, not Postgres.
   - No real tests (only the default `AppApplicationTests`).
+  - `application.properties` has a comment containing an old JWT-secret-looking string — remove it. Production must use a newly generated `JWT_SECRET`, never the old one (it is in git history).
 
 ## Current status (as of 2026-11-26)
 
 - Planning done: PRD v0.3, ADR-0001/0002/0003.
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
-- Git cleanup was in progress (local `main` ahead of and behind `origin/main`, some new files untracked). **At the start of the first session, run `git status` and confirm everything is committed and pushed before doing anything else.** If not, help him finish it.
+- Git is clean and pushed (as of 2026-11-26). Run `git status` at the start of each session anyway.
 
-## Milestones
+## Current priority: demo-ready v1 in ~1 day
 
-| | Scope | Status |
-|---|---|---|
-| M0 | Professionalise Staffy: Postgres + Flyway, secrets in env vars, Docker, lint/format, tests, CI, prod deploy, docs | Not started (secrets fix is urgent) |
-| **M1** | **Copilot foundation** | **Next — Harsh chose to start here** |
-| M2 | Streaming chat + tools with permission checks → v1 demo-ready | |
-| M3–M8 | Attendance, CRM, RAG, evals + observability, AWS, Kubernetes | After v1 |
+In this order:
+1. **Copilot service** (`staffy-copilot/`, FastAPI): own Postgres DB (SQLAlchemy 2.0 + Alembic) for conversations, messages and an audit log; validates the Spring JWT; calls Spring APIs with the user's own token.
+2. **Chat + tools:** streaming chat (SSE) and a chat panel in the React frontend. Tools: `get_my_tasks`, `get_task`, `team_workload`, `stale_tasks` (read), `update_task_status` and `create_task` (write — **must ask the user to confirm first**). Permissions are enforced by Spring, never bypassed.
+3. **Docker Compose** for the whole stack (frontend, backend, copilot, databases) with `.env-sample` files for every service.
+4. **Seed data + demo accounts** (one per role) so a visitor can log in and try the copilot immediately.
+5. **Hosting:** guide the owner step by step (provider choice, env vars, domain/HTTPS). Public demo must have an LLM spending cap and basic rate limiting.
+6. **Presentation:** polished root README (live link and demo logins at the top, copilot GIF/screenshots, architecture diagram, features, tech stack, local setup), GitHub repo description/topics.
 
-## M1 — Copilot foundation: what "done" means
+**Hygiene before anything is public:** no secrets in tracked files (including comments), remove leftover/boilerplate files, every service has a `.env-sample`.
 
-Build `staffy-copilot/` as a FastAPI service (ADR-0002):
-
-1. Project setup: Python 3.12, dependency management (e.g. `uv`), `src/` layout, `ruff` for lint + format, `pytest`.
-2. Settings from environment variables (pydantic-settings); `.env-sample` committed, `.env` never committed.
-3. Own PostgreSQL database, SQLAlchemy 2.0 models, **Alembic** migrations. Tables: `conversations`, `messages`, `audit_log` (who, what action, which task, when, result).
-4. Auth: a dependency that validates the Spring-issued JWT (same secret, HS256, raw bytes) and exposes the current user (username, role). Rejects expired/invalid tokens with 401.
-5. A client for the Spring backend that forwards **the user's own token** — the copilot never touches Staffy's database directly.
-6. Endpoints: `GET /health`; basic CRUD for conversations/messages (no LLM yet).
-7. Tests: auth dependency, one repository/service test against a real Postgres (Testcontainers or a compose test DB).
-8. Dockerfile for the service; README with local setup steps.
-
-**No LLM calls in M1.** Chat, streaming and tools are M2.
+Deferred until after v1: Flyway/Postgres migration of the Spring backend, full test suite, attendance, CRM, RAG, evals, AWS, Kubernetes.
 
 ## Working conventions
 
-- **Branches:** personal project — Harsh works directly on `main`. No `develop` branch, no staging, no branch-protection rules. Don't suggest otherwise.
+- **Branches:** personal project — work directly on `main`. No `develop` branch, no staging, no branch-protection rules. Don't suggest otherwise.
 - **Commits:** Conventional Commits with scope, e.g. `feat(copilot): add JWT auth dependency`, `fix(backend): …`, `docs: …`. Small, logical commits.
 - **Secrets:** never in git. Use `.env` (gitignored) and commit a `.env-sample` template.
 - **Decisions:** anything architectural gets an ADR in `docs/adr/` (next number: 0004).
-- **Docs stay current:** update the PRD/ADRs/README in the same PR when behaviour or decisions change.
+- **Docs stay current:** update the PRD/ADRs/README in the same commit when behaviour or decisions change.
 
-## Open questions (ask Harsh when relevant)
+## Open questions (ask the owner when relevant)
 
 1. LLM provider for M2 (Gemini, OpenAI, Anthropic).
 2. Hosting: which VPS provider for production.
