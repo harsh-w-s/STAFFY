@@ -1,0 +1,1 @@
+"""Staffy copilot service."""
