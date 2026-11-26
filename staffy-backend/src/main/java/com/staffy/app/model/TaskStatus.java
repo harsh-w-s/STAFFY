@@ -5,9 +5,8 @@ public enum TaskStatus {
     IN_PROGRESS,
     IN_REVIEW,
     RESOLVED,
-    DONE,
-    CLOSED
+    DONE
 }
 
-// DONE => Work finished by employee.
-// CLOSED => Manager/admin verified and finalized.
+// RESOLVED => Work finished by employee.
+// DONE => Manager/admin verified and finalized.

@@ -37,15 +37,13 @@ public class TaskService {
           TaskStatus.IN_REVIEW,
           List.of(TaskStatus.IN_PROGRESS, TaskStatus.RESOLVED),
           TaskStatus.RESOLVED,
-          List.of(TaskStatus.DONE),
-          TaskStatus.DONE,
-          List.of(TaskStatus.CLOSED));
+          List.of(TaskStatus.DONE));
 
   private static final List<TaskStatus> EMPLOYEE_ALLOWED_STATUSES =
       List.of(TaskStatus.IN_PROGRESS, TaskStatus.OPEN, TaskStatus.IN_REVIEW, TaskStatus.RESOLVED);
 
   private static final List<TaskStatus> MANAGER_ALLOWED_STATUSES =
-      List.of(TaskStatus.DONE, TaskStatus.CLOSED);
+      List.of(TaskStatus.DONE);
 
   private static final List<TaskStatus> ADMIN_ALLOWED_STATUSES =
       List.of(
@@ -53,8 +51,7 @@ public class TaskService {
           TaskStatus.OPEN,
           TaskStatus.IN_REVIEW,
           TaskStatus.RESOLVED,
-          TaskStatus.DONE,
-          TaskStatus.CLOSED);
+          TaskStatus.DONE);
 
   private static final List<TaskStatus> HR_ALLOWED_STATUSES = List.of();
 

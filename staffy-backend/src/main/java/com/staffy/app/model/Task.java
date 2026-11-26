@@ -22,6 +22,8 @@ public class Task {
 
     private LocalDate deadline;
 
+    private LocalDate completedAt;
+
     @ManyToOne
     @JoinColumn(name = "assigned_employee_id")
     private User assignedEmployee;

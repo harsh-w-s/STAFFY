@@ -2,6 +2,8 @@ package com.staffy.app.repository;
 
 import com.staffy.app.model.Role;
 import com.staffy.app.model.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,9 +17,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByUsername(String username);
 
-    List<User> findByManagerId(Long managerId);
+    Page<User> findByManager_Id(Long managerId, Pageable pageable);
 
     List<User> findByRole(Role role);
+
+    Long countByRole(Role role);
+
+    Long countByManager_Id(Long managerId);
 }
 
 /*

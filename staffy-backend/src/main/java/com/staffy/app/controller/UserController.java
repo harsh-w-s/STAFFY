@@ -42,7 +42,7 @@ public class UserController {
     return ResponseEntity.ok().body(service.getUserById(id));
   }
 
-  //GET ALL EMPLOYEES LIST FOR ASSIGNING TASK
+  // GET ALL EMPLOYEES LIST FOR ASSIGNING TASK
   @GetMapping("/employees")
   @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
   public ResponseEntity<List<UserResponse>> getAllEmployees() {
@@ -98,11 +98,15 @@ public class UserController {
 
   @GetMapping("/team")
   @PreAuthorize("hasRole('MANAGER')")
-  public ResponseEntity<?> getTeam(Authentication authentication) {
+  public ResponseEntity<Page<UserResponse>> getTeam(
+      Authentication authentication,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "10") int size,
+      @RequestParam(defaultValue = "id") String sortBy) {
 
     CustomUserDetails currentUser = (CustomUserDetails) authentication.getPrincipal();
 
-    return ResponseEntity.ok(service.getEmployeesUnderManager(currentUser.getUser().getId()));
+    return ResponseEntity.ok(service.getEmployeesUnderManager(currentUser.getUser().getId(), page, size, sortBy));
   }
 }
 

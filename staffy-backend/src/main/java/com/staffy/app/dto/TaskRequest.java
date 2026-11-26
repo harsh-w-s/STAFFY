@@ -20,6 +20,8 @@ public class TaskRequest {
     @Future
     private LocalDate deadline;
 
+    private LocalDate completedAt;
+
     @NotNull
     private Long assignedEmployeeId;
 }
