@@ -17,3 +17,6 @@ staffy-backend/target
 
 # local spring profile
 staffy-backend/src/main/resources/application-dev.properties
+
+# Windows shortcuts
+*.lnk

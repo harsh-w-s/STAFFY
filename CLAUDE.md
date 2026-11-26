@@ -45,22 +45,20 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
   - Comments: `GET /tasks/{taskId}/comments`, `POST /tasks/{taskId}/comments`
   - Dashboards: `GET /dashboard/admin`, `/dashboard/manager`, `/dashboard/employee`
 - **Known problems (fix in M0):**
-  - `application.properties` is tracked in git and contained the DB password and JWT secret → must use env vars; the JWT secret must be rotated.
   - Schema managed by `ddl-auto=update` (no migrations); MySQL, not Postgres.
   - No real tests (only the default `AppApplicationTests`).
-  - `service/Test.java` is leftover scratch code.
 
 ## Current status (as of 2026-11-26)
 
-- Planning done: PRD v0.2, ADR-0001/0002/0003.
-- Harsh was cleaning up git: an unfinished merge on `main` plus ~1,700 lines of uncommitted changes. **At the start of the first session, run `git status` and confirm the tree is clean and the merge is finished before doing anything else.** If not, help him finish it.
-- `develop` branch may not exist yet — check.
+- Planning done: PRD v0.3, ADR-0001/0002/0003.
+- Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
+- Git cleanup was in progress (local `main` ahead of and behind `origin/main`, some new files untracked). **At the start of the first session, run `git status` and confirm everything is committed and pushed before doing anything else.** If not, help him finish it.
 
 ## Milestones
 
 | | Scope | Status |
 |---|---|---|
-| M0 | Professionalise Staffy: Postgres + Flyway, secrets in env vars, Docker, lint/format, tests, CI, staging + prod deploy, docs | Not started (secrets fix is urgent) |
+| M0 | Professionalise Staffy: Postgres + Flyway, secrets in env vars, Docker, lint/format, tests, CI, prod deploy, docs | Not started (secrets fix is urgent) |
 | **M1** | **Copilot foundation** | **Next — Harsh chose to start here** |
 | M2 | Streaming chat + tools with permission checks → v1 demo-ready | |
 | M3–M8 | Attendance, CRM, RAG, evals + observability, AWS, Kubernetes | After v1 |
@@ -70,7 +68,7 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 Build `staffy-copilot/` as a FastAPI service (ADR-0002):
 
 1. Project setup: Python 3.12, dependency management (e.g. `uv`), `src/` layout, `ruff` for lint + format, `pytest`.
-2. Settings from environment variables (pydantic-settings); `.env.example` committed, `.env` never committed.
+2. Settings from environment variables (pydantic-settings); `.env-sample` committed, `.env` never committed.
 3. Own PostgreSQL database, SQLAlchemy 2.0 models, **Alembic** migrations. Tables: `conversations`, `messages`, `audit_log` (who, what action, which task, when, result).
 4. Auth: a dependency that validates the Spring-issued JWT (same secret, HS256, raw bytes) and exposes the current user (username, role). Rejects expired/invalid tokens with 401.
 5. A client for the Spring backend that forwards **the user's own token** — the copilot never touches Staffy's database directly.
@@ -82,16 +80,15 @@ Build `staffy-copilot/` as a FastAPI service (ADR-0002):
 
 ## Working conventions
 
-- **Branches:** `main` (prod), `develop` (staging), short-lived `feat/*`, `fix/*`, `chore/*`, `docs/*` off `develop`. No direct pushes to `main` or `develop` — always a PR.
+- **Branches:** personal project — Harsh works directly on `main`. No `develop` branch, no staging, no branch-protection rules. Don't suggest otherwise.
 - **Commits:** Conventional Commits with scope, e.g. `feat(copilot): add JWT auth dependency`, `fix(backend): …`, `docs: …`. Small, logical commits.
-- **PRs:** one issue/feature per PR; fill in the PR template; CI must pass once CI exists.
-- **Secrets:** never in git. Use `.env` (gitignored) and commit `.env.example`.
+- **Secrets:** never in git. Use `.env` (gitignored) and commit a `.env-sample` template.
 - **Decisions:** anything architectural gets an ADR in `docs/adr/` (next number: 0004).
 - **Docs stay current:** update the PRD/ADRs/README in the same PR when behaviour or decisions change.
 
 ## Open questions (ask Harsh when relevant)
 
 1. LLM provider for M2 (Gemini, OpenAI, Anthropic).
-2. Hosting: one VPS for staging + prod, or separate.
+2. Hosting: which VPS provider for production.
 3. Should tasks get a `priority` field (helps "what should I work on today?")?
 4. What can the `HR` role do, and should the copilot treat it like ADMIN, MANAGER or EMPLOYEE?

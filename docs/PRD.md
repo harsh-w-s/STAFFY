@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.2 |
+| **Status** | Draft v0.3 |
 | **Owner** | Harshwardhan Solanki |
-| **Last updated** | 2026-11-21 |
+| **Last updated** | 2026-11-26 |
 | **Scope of this version** | v1 = Milestones M0, M1, M2 |
 
 ---
@@ -21,7 +21,7 @@ Staffy is an internal work-management platform for small and mid-sized teams: us
 
 ## 3. Goals (v1)
 
-1. Make Staffy production-grade: containerised, tested, linted, with CI/CD and live staging and production environments.
+1. Make Staffy production-grade: containerised, tested, linted, with CI/CD and a live production deployment.
 2. Add a Python AI copilot service that answers questions about the user's own work using real Staffy data.
 3. Let the copilot take actions (for example, change a task's status) only with explicit user confirmation and only within the user's role.
 4. Document the system well enough that a new developer could run it locally in under 15 minutes.
@@ -76,7 +76,7 @@ The copilot has **no role of its own**. It always acts as the logged-in user and
 - Linting and formatting enforced for Java and the frontend, with pre-commit hooks.
 - Unit and integration tests for core backend logic (auth, task workflow, permissions).
 - GitHub Actions CI on every pull request: lint, test, build.
-- Automatic deployment: `develop` → staging, `main` → production.
+- Automatic deployment: every push to `main` that passes CI deploys to production.
 - Documentation: README, local setup guide, architecture overview, ADRs.
 
 ### M1 — Copilot foundation
@@ -120,7 +120,7 @@ v1 is done when **all** of these are true:
 - [ ] A manager asks *"Who's overloaded?"* and gets a correct answer.
 - [ ] An employee cannot use the copilot to read or change a task outside their access.
 - [ ] Both services run with one `docker compose up`.
-- [ ] CI runs lint and tests on every PR; staging and production deploy automatically.
+- [ ] CI runs lint and tests on every push to `main`; production deploys automatically.
 - [ ] README lets a new developer run the project locally.
 
 ## 10. Milestones
@@ -145,9 +145,9 @@ v1 is done when **all** of these are true:
 
 ## 11. Development process
 
-- **Branches:** `main` (production), `develop` (staging), short-lived `feat/*` and `fix/*` branches.
-- `main` and `develop` are protected; every merge needs a PR with green CI.
-- **Release:** PR from `develop` to `main`, tagged with a version (`v0.1.0`), with a changelog entry.
+- **Branches:** personal project — work happens directly on `main`. A short-lived branch is optional for large or risky changes.
+- **CI** runs lint and tests on every push to `main`; a green build deploys to production.
+- **Releases:** milestones are tagged with a version (`v0.1.0`) and a changelog entry.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:` …).
 - **Planning:** GitHub Issues grouped into milestones on a GitHub Projects board.
 
@@ -162,5 +162,5 @@ v1 is done when **all** of these are true:
 ## 13. Open questions
 
 1. Which LLM provider for v1 (Gemini, OpenAI, Anthropic)? Consider cost and tool-calling quality.
-2. Hosting for staging and production: one VPS for both, or separate?
+2. Hosting for production: which VPS provider?
 3. Do tasks need priority and due-date fields for *"What should I work on today?"* to work well? (Check the current schema.)
