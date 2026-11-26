@@ -7,6 +7,7 @@ import Profile from "./pages/Profile";
 import Tasks from "./pages/Tasks";
 import MyTasks from "./pages/MyTasks";
 import TaskDetails from "./pages/TaskDetails";
+import Teams from "./pages/Teams";
 import "./index.css";
 
 function App() {
@@ -29,6 +30,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Users />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/teams"
+          element={
+            <ProtectedRoute>
+              <Teams />
             </ProtectedRoute>
           }
         />

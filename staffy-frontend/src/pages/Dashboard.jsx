@@ -1,18 +1,36 @@
-import { useContext, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
-import DashboardLayout from "../layouts/DashboardLayout";
+
+import AdminDashboard from "./dashboard/AdminDashboard";
+import ManagerDashboard from "./dashboard/ManagerDashboard";
+import EmployeeDashboard from "./dashboard/EmployeeDashboard";
+import DashboardSkeleton from "../components/dashboard/DashboardSkeleton";
 
 function Dashboard() {
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
 
-  return (
-    <DashboardLayout>
-      <p className="mt-4 text-xl">Welcome, {user?.name}</p>
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
 
-      <p className="text-lg text-gray-600">Role: {user?.role}</p>
-    </DashboardLayout>
-  );
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  switch (user.role) {
+    case "ADMIN":
+      return <AdminDashboard />;
+
+    case "MANAGER":
+      return <ManagerDashboard />;
+
+    case "EMPLOYEE":
+      return <EmployeeDashboard />;
+
+    default:
+      return <Navigate to="/" replace />;
+  }
 }
 
 export default Dashboard;

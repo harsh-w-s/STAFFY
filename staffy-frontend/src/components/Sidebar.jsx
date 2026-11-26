@@ -17,8 +17,8 @@ function Sidebar({ isSidebarOpen, setIsSidebarOpen }) {
       roles: ["ADMIN"],
     },
     {
-      label: "Team",
-      path: "/team",
+      label: "Teams",
+      path: "/teams",
       roles: ["MANAGER"],
     },
     {

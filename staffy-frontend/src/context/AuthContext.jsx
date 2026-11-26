@@ -58,18 +58,22 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (username, password) => {
-    const data = await loginApi(username, password);
+    try {
+      const data = await loginApi(username, password);
 
-    localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.token);
 
-    setUser({
-      id: data.id,
-      name: data.name,
-      username: data.username,
-      role: data.role,
-    });
+      setUser({
+        id: data.id,
+        name: data.name,
+        username: data.username,
+        role: data.role,
+      });
 
-    return data;
+      return data;
+    } catch (error) {
+      return Promise.reject(error);
+    }
   };
 
   const logout = async () => {

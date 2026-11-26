@@ -16,15 +16,21 @@ function LoginForm() {
 
   const { user, setUser, login } = useContext(AuthContext);
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const navigate = useNavigate();
 
   const handleLogin = async () => {
+    setErrorMessage("");
+
     try {
       const data = await login(username, password);
 
       console.log("Logged in: ", data);
       navigate("/dashboard");
     } catch (error) {
+      setErrorMessage("Incorrect username or password");
+
       console.log(error);
     }
   };
@@ -89,6 +95,10 @@ function LoginForm() {
             Forgot password?
           </button>
         </div>
+
+        {errorMessage && (
+          <p className="text-red-500 text-sm mb-2">{errorMessage}</p>
+        )}
 
         {/* Login */}
         <button
