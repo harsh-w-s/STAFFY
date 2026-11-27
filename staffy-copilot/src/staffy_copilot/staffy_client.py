@@ -51,8 +51,13 @@ class StaffyClient:
     async def get_me(self) -> dict[str, Any]:
         return await self._request("GET", "/users/me")
 
-    async def get_team(self) -> list[dict[str, Any]]:
-        return await self._request("GET", "/users/team")
+    async def get_team(self, page: int = 0, size: int = 100) -> dict[str, Any]:
+        """The current manager's direct reports (MANAGER only, paginated)."""
+        return await self._request("GET", "/users/team", params={"page": page, "size": size})
+
+    async def get_employees(self) -> list[dict[str, Any]]:
+        """All users with the EMPLOYEE role (ADMIN and MANAGER only)."""
+        return await self._request("GET", "/users/employees")
 
     # Tasks
     async def get_my_tasks(self, page: int = 0, size: int = 50) -> dict[str, Any]:
