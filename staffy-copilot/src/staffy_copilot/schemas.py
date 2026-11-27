@@ -34,8 +34,18 @@ class MessageOut(BaseModel):
     created_at: datetime
 
 
+class PendingActionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tool: str
+    summary: str
+    created_at: datetime
+
+
 class ConversationDetail(ConversationOut):
     messages: list[MessageOut]
+    pending_actions: list[PendingActionOut] = []
 
 
 class AuditLogOut(BaseModel):

@@ -31,6 +31,13 @@ class Conversation(Base):
         passive_deletes=True,
         order_by="Message.id",
     )
+    # Proposed writes still waiting for the user (read-only view for the API).
+    pending_actions: Mapped[list["PendingAction"]] = relationship(
+        primaryjoin="and_(Conversation.id == PendingAction.conversation_id, "
+        "PendingAction.status == 'pending')",
+        viewonly=True,
+        order_by="PendingAction.created_at",
+    )
 
 
 class Message(Base):
@@ -75,3 +82,26 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+
+
+class PendingAction(Base):
+    """A write the model proposed. It only runs after the user confirms it in the UI."""
+
+    __tablename__ = "pending_actions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
+    )
+    username: Mapped[str] = mapped_column(String(100))
+    # Tool name: "update_task_status" or "create_task".
+    tool: Mapped[str] = mapped_column(String(50))
+    # Validated arguments the action will run with.
+    args: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Human-readable description shown on the confirmation card.
+    summary: Mapped[str] = mapped_column(Text)
+    # "pending", "executing", "confirmed", "rejected", "failed" or "expired"
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

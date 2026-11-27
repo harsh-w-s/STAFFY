@@ -39,7 +39,9 @@ async def get_conversation(
         Conversation.id == conversation_id, Conversation.username == username
     )
     if with_messages:
-        query = query.options(selectinload(Conversation.messages))
+        query = query.options(
+            selectinload(Conversation.messages), selectinload(Conversation.pending_actions)
+        )
     return await session.scalar(query)
 
 
