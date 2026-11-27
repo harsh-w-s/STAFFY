@@ -46,11 +46,12 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 
 ## Current status (as of 2026-11-27)
 
-- Planning done: PRD v0.3, ADR-0001/0002/0003.
-- Copilot foundation (priority step 1) built: JWT auth, Spring client, conversations/messages/audit_log + Alembic migration, tests, Dockerfile. See `staffy-copilot/README.md`.
+- Planning done: PRD v0.3, ADR-0001 to ADR-0004.
+- Priority steps 1–2 done and verified end to end in the browser (2026-11-27): copilot service (JWT auth, Spring client, Postgres + Alembic), SSE chat agent loop with the 6 tools, confirm/reject flow for writes with audit log, per-user rate limit, and the React chat panel (`staffy-frontend/src/components/copilot/`). Spring `Task` now has `updatedAt` (Hibernate `@UpdateTimestamp`); `TaskResponse` includes `assignedEmployeeId` and `updatedAt`. See `staffy-copilot/README.md`.
+- Frontend services still hard-code `http://localhost:8080` for Spring; the copilot URL comes from `VITE_COPILOT_URL`. Fix the Spring URL in step 3 (Docker Compose).
 - LLM provider: Google Gemini free tier (no budget for paid API credit), called through its OpenAI-compatible API so the provider can be swapped via env vars. Verified 2026-11-27: `gemini-3.5-flash-lite` works with tool calling (~2s); `gemini-3.8-flash` / `gemini-flash-latest` returned 503 "high demand" on the free tier; `gemini-2.5-flash` is closed to new keys.
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
-- Git is clean and pushed (as of 2026-11-26). Run `git status` at the start of each session anyway.
+- Run `git status` at the start of each session.
 
 ## Current priority: demo-ready v1 in ~1 day
 
@@ -71,7 +72,7 @@ Deferred until after v1: Flyway/Postgres migration of the Spring backend, full t
 - **Branches:** personal project — work directly on `main`. No `develop` branch, no staging, no branch-protection rules. Don't suggest otherwise.
 - **Commits:** Conventional Commits with scope, e.g. `feat(copilot): add JWT auth dependency`, `fix(backend): …`, `docs: …`. Small, logical commits.
 - **Secrets:** never in git. Use `.env` (gitignored) and commit a `.env-sample` template.
-- **Decisions:** anything architectural gets an ADR in `docs/adr/` (next number: 0004).
+- **Decisions:** anything architectural gets an ADR in `docs/adr/` (next number: 0005).
 - **Docs stay current:** update the PRD/ADRs/README in the same commit when behaviour or decisions change.
 
 ## Open questions (ask the owner when relevant)

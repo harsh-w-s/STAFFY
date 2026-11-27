@@ -158,9 +158,10 @@ v1 is done when **all** of these are true:
 | [ADR-0001](adr/0001-keep-react-vite-for-v1.md) | Keep React + Vite for v1; revisit Next.js after v1 | Accepted |
 | [ADR-0002](adr/0002-copilot-as-separate-fastapi-service.md) | Copilot is a separate Python (FastAPI) service with its own database | Accepted |
 | [ADR-0003](adr/0003-monorepo.md) | One monorepo for all services | Accepted |
+| [ADR-0004](adr/0004-llm-via-openai-compatible-api-gemini-free-tier.md) | LLM through an OpenAI-compatible API; Gemini free tier by default | Accepted |
 
 ## 13. Open questions
 
-1. Which LLM provider for v1 (Gemini, OpenAI, Anthropic)? Consider cost and tool-calling quality.
+1. ~~Which LLM provider for v1?~~ Decided: Gemini free tier via an OpenAI-compatible API ([ADR-0004](adr/0004-llm-via-openai-compatible-api-gemini-free-tier.md)).
 2. Hosting for production: which VPS provider?
 3. Do tasks need priority and due-date fields for *"What should I work on today?"* to work well? (Check the current schema.)
