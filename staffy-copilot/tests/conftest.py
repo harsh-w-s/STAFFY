@@ -85,4 +85,6 @@ async def db(migrated_db):
     from staffy_copilot.db import get_engine
 
     async with get_engine().begin() as conn:
-        await conn.execute(text("TRUNCATE audit_log, messages, conversations RESTART IDENTITY"))
+        await conn.execute(
+            text("TRUNCATE audit_log, pending_actions, messages, conversations RESTART IDENTITY")
+        )
