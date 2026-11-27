@@ -14,6 +14,7 @@ Read this first in every session. It is the handover for this project.
 An internal work-management platform (users, roles, Jira-like task tracking), being extended with an **AI copilot** that answers questions about a user's work and acts on tasks within that user's permissions.
 
 - Requirements: [`docs/PRD.md`](docs/PRD.md)
+- Engineering notes for the owner (how it works, decisions, bugs, security, limits, interview Q&A): [`docs/notes/`](docs/notes/)
 - Decisions: [`docs/adr/`](docs/adr/) — copy `template.md` for every new decision
 
 ## Repo layout (monorepo — ADR-0003)
@@ -74,6 +75,7 @@ Deferred until after v1: Flyway/Postgres migration of the Spring backend, full t
 - **Secrets:** never in git. Use `.env` (gitignored) and commit a `.env-sample` template.
 - **Decisions:** anything architectural gets an ADR in `docs/adr/` (next number: 0005).
 - **Docs stay current:** update the PRD/ADRs/README in the same commit when behaviour or decisions change.
+- **Engineering notes (`docs/notes/`):** the owner uses these to prepare for interviews. Whenever a bug, challenge, design decision, security point or limitation comes up, add or update an entry in the matching file in the same commit. Keep entries short and plain-English (what → why → fix/trade-off → lesson); no walls of text.
 
 ## Open questions (ask the owner when relevant)
 

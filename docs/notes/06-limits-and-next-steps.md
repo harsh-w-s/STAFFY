@@ -1,0 +1,16 @@
+# Limits and what I'd do next
+
+Interviewers like it when you know your system's weak spots.
+
+| Limit today | What I'd do next |
+|---|---|
+| The rate limit lives in memory and resets on restart; it only works with one copilot instance | Move it to Redis |
+| No **evals**: answer quality is checked by hand | A fixed set of questions with expected answers, run on every change (planned M6) |
+| Small "lite" model on a free tier | A stronger paid model behind the same settings |
+| Spring uses `ddl-auto=update` and MySQL, with almost no tests | Flyway migrations, Postgres, tests for permissions (planned M0) |
+| The JWT is stored in `localStorage` | HttpOnly cookies |
+| No refresh token; a session lasts 1 hour | Refresh tokens |
+| The copilot pulls up to 200 tasks and counts them itself | A dedicated Spring endpoint for workload |
+| Tasks have no **priority** field, so "what should I work on?" uses deadlines only | Add priority |
+| No observability (traces, token cost dashboards) | OpenTelemetry + logging per request |
+| The manager dashboard showed 0 tasks for a manager who had tasks (existing code, not yet investigated) | Investigate while seeding demo data |
