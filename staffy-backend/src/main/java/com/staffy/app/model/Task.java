@@ -1,5 +1,7 @@
 package com.staffy.app.model;
 
+import org.hibernate.annotations.UpdateTimestamp;
+import java.time.LocalDateTime;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,6 +25,10 @@ public class Task {
     private LocalDate deadline;
 
     private LocalDate completedAt;
+
+    // Set by Hibernate on every insert/update; used by the copilot to find stale tasks.
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 
     @ManyToOne
     @JoinColumn(name = "assigned_employee_id")

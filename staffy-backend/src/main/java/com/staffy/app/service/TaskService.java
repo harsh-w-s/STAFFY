@@ -177,9 +177,13 @@ public class TaskService {
 
     taskResponse.setDeadline(task.getDeadline());
 
+    taskResponse.setAssignedEmployeeId(task.getAssignedEmployee().getId());
+
     taskResponse.setAssignedEmployeeName(task.getAssignedEmployee().getName());
 
     taskResponse.setAssignedByName(task.getAssignedBy().getName());
+
+    taskResponse.setUpdatedAt(task.getUpdatedAt());
 
     return taskResponse;
   }

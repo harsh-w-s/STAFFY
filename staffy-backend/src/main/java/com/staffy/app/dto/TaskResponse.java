@@ -4,6 +4,7 @@ import com.staffy.app.model.TaskStatus;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 public class TaskResponse {
@@ -18,7 +19,11 @@ public class TaskResponse {
 
     private LocalDate deadline;
 
+    private Long assignedEmployeeId;
+
     private String assignedEmployeeName;
 
     private String assignedByName;
+
+    private LocalDateTime updatedAt;
 }
