@@ -1,5 +1,6 @@
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import CopilotPanel from "../components/copilot/CopilotPanel";
 import { useState } from "react";
 
 function DashboardLayout({ children }) {
@@ -17,6 +18,8 @@ function DashboardLayout({ children }) {
 
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
+
+      <CopilotPanel />
     </div>
   );
 }
