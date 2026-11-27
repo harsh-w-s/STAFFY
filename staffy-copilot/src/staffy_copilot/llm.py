@@ -101,6 +101,7 @@ class OpenAICompatibleLLM:
                 last_error = exc
                 continue
             except openai.APIError as exc:
+                log.error("LLM request to %s failed: %s %s", model, exc, getattr(exc, "body", ""))
                 raise LLMUnavailableError(f"LLM request failed: {exc}") from exc
 
             async for event in _parse_stream(stream):
@@ -116,7 +117,8 @@ class OpenAICompatibleLLM:
 
 async def _parse_stream(stream: Any) -> AsyncIterator[LLMEvent]:
     """Turn OpenAI-style chunks into text deltas, one ToolCalls event and a Usage event."""
-    pending: dict[int, dict[str, Any]] = {}
+    slots: list[dict[str, Any]] = []  # tool calls in arrival order
+    current: dict[int, dict[str, Any]] = {}  # stream index -> slot being filled
     usage: Usage | None = None
 
     async for chunk in stream:
@@ -128,9 +130,14 @@ async def _parse_stream(stream: Any) -> AsyncIterator[LLMEvent]:
         if delta.content:
             yield TextDelta(delta.content)
         for tc in delta.tool_calls or []:
-            slot = pending.setdefault(
-                tc.index or 0, {"id": None, "name": "", "args": "", "extra": {}}
-            )
+            index = tc.index or 0
+            slot = current.get(index)
+            # OpenAI continues a call by index; Gemini sends parallel calls that all use
+            # index 0 but carry different ids, so a new id always starts a new call.
+            if slot is None or (tc.id and slot["id"] and tc.id != slot["id"]):
+                slot = {"id": None, "name": "", "args": "", "extra": {}}
+                slots.append(slot)
+                current[index] = slot
             if tc.id:
                 slot["id"] = tc.id
             if tc.function and tc.function.name:
@@ -140,7 +147,7 @@ async def _parse_stream(stream: Any) -> AsyncIterator[LLMEvent]:
             if tc.model_extra:
                 slot["extra"].update(tc.model_extra)
 
-    if pending:
+    if slots:
         yield ToolCalls(
             [
                 ToolCall(
@@ -149,7 +156,7 @@ async def _parse_stream(stream: Any) -> AsyncIterator[LLMEvent]:
                     arguments=slot["args"] or "{}",
                     extra=slot["extra"],
                 )
-                for _, slot in sorted(pending.items())
+                for slot in slots
             ]
         )
     if usage:
