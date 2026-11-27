@@ -19,9 +19,34 @@ class Settings(BaseSettings):
     # Comma-separated list of browser origins allowed to call the copilot.
     cors_origins: str = "http://localhost:5173"
 
+    # LLM: any OpenAI-compatible endpoint. Default is the Google Gemini free tier.
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    llm_api_key: str = ""
+    llm_model: str = "gemini-3.5-flash-lite"
+    # Comma-separated models tried in order when the main one is overloaded (429/503).
+    llm_fallback_models: str = "gemini-3.1-flash-lite"
+    llm_timeout_seconds: float = 60.0
+    # Max model round-trips (tool calls) per user message, to bound cost and latency.
+    llm_max_steps: int = 5
+    # Only the most recent messages are sent to the model.
+    llm_history_messages: int = 30
+
+    # Per-user chat messages allowed per hour (protects the free LLM quota).
+    chat_rate_limit_per_hour: int = 30
+    # Minutes a proposed write stays confirmable.
+    pending_action_ttl_minutes: int = 15
+
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return _split(self.cors_origins)
+
+    @property
+    def llm_models(self) -> list[str]:
+        return [self.llm_model, *_split(self.llm_fallback_models)]
+
+
+def _split(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 @lru_cache
