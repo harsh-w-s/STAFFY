@@ -64,6 +64,17 @@ Each entry gives **what I chose → why → what it costs**.
 - **Safety:** the one-click login endpoint only exists in demo mode and can only log in as the 3 fixed demo accounts. Demo mode is off by default.
 - **Cost:** a visitor's changes vanish at the next reset; that's intended.
 
+### 16. Hosting: Oracle's free server + Caddy + DuckDNS ($0)
+- **What:** one free Oracle Cloud ARM server runs the same Docker Compose stack. Caddy sits in front and gets an HTTPS certificate automatically, and DuckDNS gives a free web address.
+- **Why:** the free "platform" hosts (Render, Koyeb) give 512 MB and put apps to sleep; this stack needs ~3 GB. Oracle's free server has up to 24 GB.
+- **Cost:** I manage the server myself; Oracle may reclaim it if it sits idle. Formal record: [ADR-0005](../adr/0005-host-on-oracle-free-tier-with-caddy.md)
+
+### 17. Three layers of limits for a public demo
+- **Per IP (Nginx):** 6 chat messages a minute, 10 logins a minute.
+- **Per account (copilot):** 100 messages an hour. Demo visitors share accounts, so this alone isn't enough.
+- **For everyone (copilot):** 500 chat messages a day, which keeps us inside Gemini's free quota.
+- **Why layers:** each one closes a gap the others leave open: one person spamming, a shared account, and lots of visitors at once.
+
 ### 11. Monorepo, keep React (not Next.js)
 - **Why:** it's built by one person and the services change together. Next.js would cost days and add nothing to an internal, login-only app.
 - [ADR-0001](../adr/0001-keep-react-vite-for-v1.md), [ADR-0003](../adr/0003-monorepo.md)

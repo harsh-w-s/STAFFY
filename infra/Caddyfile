@@ -1,0 +1,9 @@
+# Caddy gets and renews the HTTPS certificate for $DOMAIN automatically,
+# redirects http -> https, and forwards everything to the frontend's Nginx.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:80 {
+		# Stream copilot replies (SSE) immediately instead of buffering them.
+		flush_interval -1
+	}
+}

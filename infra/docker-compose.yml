@@ -66,6 +66,7 @@ services:
       LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
       LLM_FALLBACK_MODELS: ${LLM_FALLBACK_MODELS:-gemini-3.1-flash-lite}
       CHAT_RATE_LIMIT_PER_HOUR: ${CHAT_RATE_LIMIT_PER_HOUR:-30}
+      CHAT_DAILY_LIMIT: ${CHAT_DAILY_LIMIT:-500}
     depends_on:
       postgres:
         condition: service_healthy

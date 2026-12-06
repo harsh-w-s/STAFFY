@@ -4,7 +4,9 @@ Interviewers like it when you know your system's weak spots.
 
 | Limit today | What I'd do next |
 |---|---|
-| The rate limit lives in memory and resets on restart; it only works with one copilot instance | Move it to Redis |
+| The rate limits and the daily cap live in memory and reset on restart; they only work with one copilot instance | Move them to Redis |
+| Per-IP limits treat everyone behind one office or campus network as one visitor | Per-visitor tokens, or higher limits |
+| One server, no backups (fine for demo data that resets nightly) | Managed databases or nightly dumps |
 | No **evals**: answer quality is checked by hand | A fixed set of questions with expected answers, run on every change (planned M6) |
 | Small "lite" model on a free tier | A stronger paid model behind the same settings |
 | Spring uses `ddl-auto=update` and MySQL, with almost no tests | Flyway migrations, Postgres, tests for permissions (planned M0) |

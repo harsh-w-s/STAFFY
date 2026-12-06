@@ -98,4 +98,5 @@ My code grouped pieces by that number, so it glued them together: name `team_wor
 - **Test cleanup failed** after adding a new table with a foreign key; the new table had to be added to the `TRUNCATE` list.
 - **Streaming behind Nginx:** by default Nginx buffers responses, so the whole reply would arrive at once. `proxy_buffering off` on `/copilot/` fixes it. I verified it by checking that the events arrived seconds apart.
 - **Creating an admin or manager crashed:** `POST /users` always looked up a manager, even when none was given. Now only employees need a manager.
+- **Nginx "429" pages were HTML:** the app expects JSON errors. An `error_page 429` block returns `{"detail": …}`, so the chat shows a readable message.
 - **Demo data looked fresh everywhere:** Hibernate sets `updatedAt` to "now" on insert, so no seeded task looked stuck. The seeder backdates it with one SQL update after saving.

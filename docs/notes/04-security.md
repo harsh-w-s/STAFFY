@@ -10,7 +10,10 @@ The main idea: **treat the AI like an untrusted user.** Security never depends o
 | Someone else confirms my action | A pending action only matches its owner's username, so anyone else gets 404. |
 | Fake or tampered tokens | The signature is checked with the shared secret. Expired tokens, unsigned (`alg: none`) tokens and unknown roles are rejected. |
 | Reading other people's chats | Every chat query filters by username. The API returns **404, not 403**, so nobody can probe which chat ids exist. |
-| Running up an LLM bill | Free tier ($0 cap), 30 messages per user per hour, at most 5 model calls per message. |
+| Running up an LLM bill | Free tier on a Google project with no billing ($0 cap). Limits: 6 chat messages a minute per IP (Nginx), 100 an hour per account, 500 a day for everyone, at most 5 model calls per message. |
+| Brute-forcing logins | Nginx allows 10 login attempts a minute per IP. |
+| Reaching the databases from the internet | Only ports 80 and 443 (Caddy) are open. MySQL and Postgres aren't published. |
+| Faking your IP to dodge the limits | Nginx only trusts the `X-Forwarded-For` header when it comes from the private Docker network (Caddy). |
 | Leaked secrets | Secrets live only in `.env` files, which are gitignored. Only `.env-sample` templates are committed. |
 | Abusing the one-click demo login | `/demo/**` only exists when demo mode is on, and only logs in as the 3 fixed demo accounts. Demo mode is off by default. |
 | A manager assigning work to another team | Spring returns 403: managers can only assign tasks to their own team. |

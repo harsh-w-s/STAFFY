@@ -33,6 +33,10 @@ docker compose down -v            # stop and DELETE all data
 
 The browser only ever talks to **one address** (Nginx), so there is no cross-origin (CORS) setup to get wrong. The databases are not published to the host.
 
+## Production
+
+`docker-compose.prod.yml` adds Caddy in front for HTTPS. Step-by-step guide for a free Oracle Cloud server: **[DEPLOY.md](DEPLOY.md)**.
+
 ## Demo mode
 
 With `DEMO_ENABLED=true` (the default in `.env-sample`), the backend seeds a sample company into an **empty** database and the login page shows **Try as Employee / Manager / Admin** buttons.
