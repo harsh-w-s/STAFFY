@@ -15,4 +15,6 @@ Interviewers like it when you know your system's weak spots.
 | No observability (traces, token cost dashboards) | OpenTelemetry + logging per request |
 | When the model proposes a change, the loop stops, so any explanation it would have written afterwards is lost (e.g. "what should I work on, then move it" only shows the card) | Let the model finish its text, then show the card |
 | The older frontend code has 19 lint errors (e.g. functions used before they're declared in `useEffect`) | Clean up page by page and turn lint on in CI |
-| The manager dashboard showed 0 tasks for a manager who had tasks (existing code, not yet investigated) | Investigate while seeding demo data |
+| All demo visitors share the same 3 demo accounts, so they can see each other's changes until the nightly reset | A separate sandbox per visitor |
+| Copilot chats survive the demo reset but point to tasks that no longer exist | Clear the copilot's data in the same reset |
+| Errors like "manager is not a manager" return 500 instead of 400 (old code) | Map `IllegalArgumentException` to 400 |

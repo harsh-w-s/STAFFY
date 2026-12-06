@@ -2,7 +2,7 @@ import { createContext } from "react";
 import { useState } from "react";
 import { useEffect } from "react";
 import { getCurrentUser } from "../services/authService";
-import { login as loginApi } from "../services/authService";
+import { login as loginApi, demoLogin as demoLoginApi } from "../services/authService";
 
 export const AuthContext = createContext();
 
@@ -57,6 +57,22 @@ export function AuthProvider({ children }) {
     initializeAuth();
   }, []);
 
+  const startSession = (data) => {
+    localStorage.setItem("token", data.token);
+    setUser({
+      id: data.id,
+      name: data.name,
+      username: data.username,
+      role: data.role,
+    });
+  };
+
+  const loginAsDemo = async (role) => {
+    const data = await demoLoginApi(role);
+    startSession(data);
+    return data;
+  };
+
   const login = async (username, password) => {
     try {
       const data = await loginApi(username, password);
@@ -89,6 +105,7 @@ export function AuthProvider({ children }) {
         setUser,
         loading,
         login,
+        loginAsDemo,
         logout,
       }}
     >

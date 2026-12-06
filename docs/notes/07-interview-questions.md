@@ -37,5 +37,8 @@ pytest with a real Postgres, Spring mocked with `respx`, and a **fake LLM** that
 **"Why SSE and not WebSockets?"**
 The data only flows one way, and SSE is plain HTTP: simpler, and proxy friendly.
 
+**"How can someone try it?"**
+Demo mode seeds a sample company and adds one-click "Try as Employee / Manager / Admin" logins. The data resets every night.
+
 **"What would you improve?"** → [06](06-limits-and-next-steps.md)
 Evals, a Redis rate limit, a stronger model, and Flyway plus tests for the Spring side.

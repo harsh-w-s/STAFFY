@@ -58,6 +58,12 @@ Each entry gives **what I chose → why → what it costs**.
 - `infra/.env` holds the real values and is gitignored. `.env-sample` documents every variable.
 - Docker got a **newly generated** JWT secret. Old secrets are never reused, because one sits in git history.
 
+### 15. Demo mode: seed data, one-click logins, nightly reset
+- **What:** with `DEMO_ENABLED=true`, Spring seeds a small company (1 admin, 2 managers, 5 employees, 25 tasks, all dates relative to today) into an **empty** database. The login page shows "Try as Employee / Manager / Admin", and everything is wiped and re-seeded every night (`DEMO_RESET_CRON`).
+- **Why:** a recruiter should try the copilot in one click, without signing up, and visitors' changes shouldn't pile up.
+- **Safety:** the one-click login endpoint only exists in demo mode and can only log in as the 3 fixed demo accounts. Demo mode is off by default.
+- **Cost:** a visitor's changes vanish at the next reset; that's intended.
+
 ### 11. Monorepo, keep React (not Next.js)
 - **Why:** it's built by one person and the services change together. Next.js would cost days and add nothing to an internal, login-only app.
 - [ADR-0001](../adr/0001-keep-react-vite-for-v1.md), [ADR-0003](../adr/0003-monorepo.md)
