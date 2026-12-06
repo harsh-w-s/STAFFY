@@ -59,14 +59,18 @@ public class UserService {
     user.setPassword(encoder.encode(request.getPassword()));
     user.setRole(request.getRole());
 
-    //check if manager id is valid or not
-    User manager = repo.findById(request.getManagerId())
-            .orElseThrow(() -> new ResourceNotFoundException("Invalid Manager Id"));
-    //check if the user that is being assigned as manager is actually a manager or not
-    if (manager.getRole() != Role.MANAGER) {
-      throw new IllegalArgumentException("Assigned user is not a manager");
+    // Only employees report to a manager; admins and managers may have none.
+    if (request.getManagerId() != null) {
+      User manager = repo.findById(request.getManagerId())
+              .orElseThrow(() -> new ResourceNotFoundException("Invalid Manager Id"));
+      //check if the user that is being assigned as manager is actually a manager or not
+      if (manager.getRole() != Role.MANAGER) {
+        throw new IllegalArgumentException("Assigned user is not a manager");
+      }
+      user.setManager(manager);
+    } else if (request.getRole() == Role.EMPLOYEE) {
+      throw new IllegalArgumentException("An employee needs a manager");
     }
-    user.setManager(manager);
 
     User savedUser = repo.save(user);
 
@@ -89,6 +93,11 @@ public class UserService {
       throw new IncorrectPasswordException("Incorrect Password");
     }
 
+    return loginResponseFor(user);
+  }
+
+  /** Builds the login response (with a fresh JWT) for an already-verified user. */
+  public LoginResponse loginResponseFor(User user) {
     LoginResponse response = new LoginResponse();
 
     response.setId(user.getId());

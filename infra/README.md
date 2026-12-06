@@ -33,6 +33,19 @@ docker compose down -v            # stop and DELETE all data
 
 The browser only ever talks to **one address** (Nginx), so there is no cross-origin (CORS) setup to get wrong. The databases are not published to the host.
 
+## Demo mode
+
+With `DEMO_ENABLED=true` (the default in `.env-sample`), the backend seeds a sample company into an **empty** database and the login page shows **Try as Employee / Manager / Admin** buttons.
+
+| Role | Username | Team |
+|---|---|---|
+| Admin | `admin` | everyone |
+| Manager | `priya_manager` | `aarav`, `neha`, `rohan` |
+| Manager | `rahul_manager` | `sara`, `vikram` |
+| Employee | `aarav` (and the 4 others above) | |
+
+All demo accounts use `DEMO_PASSWORD`. `DEMO_RESET_CRON` (default 03:00 UTC daily) **wipes all data** and seeds it again. Only use demo mode for a throwaway demo database.
+
 ## Startup order
 - MySQL and Postgres have health checks.
 - The backend waits for MySQL, and the copilot waits for Postgres.
