@@ -69,6 +69,18 @@ My code grouped pieces by that number, so it glued them together: name `team_wor
 
 ---
 
+### 8. Docker broke because the C: drive was full
+**What:** the first Docker build failed with "read-only file system", then "input/output error".
+
+**Why:** Docker Desktop keeps everything in one big virtual-disk file, which was on C:, and C: had only 1 GB free. The disk filled up partway through downloading images, and Docker's storage became read-only and partly corrupted.
+
+**Fix:** moved Docker's disk to D: (Docker Desktop → Settings → Resources → Disk image location), wiped its data, and rebuilt.
+
+**Lesson:** a strange error "inside" a tool is often the machine itself. Check disk space early.
+
+---
+
 ### Smaller ones
 - **Streaming and database sessions:** a streamed reply outlives the normal request, so the chat stream opens its **own** database session.
 - **Test cleanup failed** after adding a new table with a foreign key; the new table had to be added to the `TRUNCATE` list.
+- **Streaming behind Nginx:** by default Nginx buffers responses, so the whole reply would arrive at once. `proxy_buffering off` on `/copilot/` fixes it. I verified it by checking that the events arrived seconds apart.

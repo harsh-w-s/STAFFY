@@ -24,7 +24,7 @@ staffy-backend/    Spring Boot 3.5, Java 17, Spring Security + JWT (jjwt 0.12.5)
 staffy-frontend/   React + Vite, React Router, Axios, Tailwind (stays React — ADR-0001)
 staffy-copilot/    FastAPI AI service (Python 3.12, uv, SQLAlchemy async, Alembic, Postgres) — foundation built
 docs/              PRD, ADRs
-infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
+infra/             docker-compose.yml + .env-sample for the whole stack (later AWS/K8s)
 .github/           PR template; CI workflows later
 ```
 
@@ -49,7 +49,8 @@ infra/             Docker Compose, Nginx, later AWS/K8s — EMPTY (M0)
 
 - Planning done: PRD v0.3, ADR-0001 to ADR-0004.
 - Priority steps 1–2 done and verified end to end in the browser (2026-11-27): copilot service (JWT auth, Spring client, Postgres + Alembic), SSE chat agent loop with the 6 tools, confirm/reject flow for writes with audit log, per-user rate limit, and the React chat panel (`staffy-frontend/src/components/copilot/`). Spring `Task` now has `updatedAt` (Hibernate `@UpdateTimestamp`); `TaskResponse` includes `assignedEmployeeId` and `updatedAt`. See `staffy-copilot/README.md`.
-- Frontend services still hard-code `http://localhost:8080` for Spring; the copilot URL comes from `VITE_COPILOT_URL`. Fix the Spring URL in step 3 (Docker Compose).
+- Priority step 3 done (2026-12-06): `infra/docker-compose.yml` runs mysql, postgres, backend, copilot and frontend; verified end to end through Nginx. The frontend image's Nginx serves the app and proxies `/api` → Spring and `/copilot` → copilot (SSE unbuffered), so the browser sees one origin. Frontend reads `VITE_API_URL` / `VITE_COPILOT_URL`; Spring CORS comes from `CORS_ALLOWED_ORIGINS`. App at http://localhost:3000. The Docker MySQL starts empty: no users yet (step 4).
+- Dev machine notes: Docker Desktop's disk lives on D: (`D:\docker_disk_image_location`) because C: ran out of space; the system `python` command was removed, so use `staffy-copilot/.venv/Scripts/python.exe` or `uv run`.
 - LLM provider: Google Gemini free tier (no budget for paid API credit), called through its OpenAI-compatible API so the provider can be swapped via env vars. Verified 2026-11-27: `gemini-3.5-flash-lite` works with tool calling (~2s); `gemini-3.8-flash` / `gemini-flash-latest` returned 503 "high demand" on the free tier; `gemini-2.5-flash` is closed to new keys.
 - Backend secrets now come from environment variables, loaded from `staffy-backend/.env` (gitignored) via `spring.config.import`; `staffy-backend/.env-sample` is the committed template. Run the backend with `staffy-backend/` as the working directory.
 - Run `git status` at the start of each session.

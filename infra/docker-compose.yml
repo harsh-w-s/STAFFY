@@ -1,0 +1,88 @@
+# The whole Staffy stack. From this folder:
+#   cp .env-sample .env    (then fill in the values)
+#   docker compose up -d --build
+# Open http://localhost:${HTTP_PORT} (default 3000).
+
+name: staffy
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: staffy
+      MYSQL_USER: staffy
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in infra/.env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in infra/.env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: staffy_copilot
+      POSTGRES_USER: staffy_copilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staffy_copilot -d staffy_copilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ../staffy-backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/staffy?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: staffy
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in infra/.env}
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:3000}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  copilot:
+    build: ../staffy-copilot
+    environment:
+      DATABASE_URL: postgresql+asyncpg://staffy_copilot:${POSTGRES_PASSWORD}@postgres:5432/staffy_copilot
+      JWT_SECRET: ${JWT_SECRET}
+      STAFFY_API_URL: http://backend:8080
+      CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:3000}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+      LLM_FALLBACK_MODELS: ${LLM_FALLBACK_MODELS:-gemini-3.1-flash-lite}
+      CHAT_RATE_LIMIT_PER_HOUR: ${CHAT_RATE_LIMIT_PER_HOUR:-30}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build: ../staffy-frontend
+    ports:
+      - "${HTTP_PORT:-3000}:80"
+    depends_on:
+      - backend
+      - copilot
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  postgres-data:

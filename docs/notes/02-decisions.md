@@ -45,6 +45,19 @@ Each entry gives **what I chose → why → what it costs**.
 - **ruff:** lint and format in one tool.
 - **async:** the copilot mostly *waits* (on Gemini, on Spring), and async lets one process serve many users while it waits.
 
+### 12. Docker: one public address, with Nginx in front
+- **What:** Nginx serves the React app and forwards `/api/…` to Spring and `/copilot/…` to the copilot. The databases aren't reachable from outside.
+- **Why:** to the browser everything is one website, so there's no CORS setup to get wrong, and only one port needs to be open on the server.
+- **Detail:** streaming needs `proxy_buffering off`. Otherwise Nginx collects the whole reply and sends it at once, and the "typing" effect disappears.
+
+### 13. Multi-stage Docker builds
+- **What:** one stage builds the app (Maven or Node, which are big), and a second, small stage only runs it (JRE or Nginx).
+- **Why:** smaller images, quicker deploys, and no build tools in production. Apps run as a non-root user.
+
+### 14. Secrets per environment
+- `infra/.env` holds the real values and is gitignored. `.env-sample` documents every variable.
+- Docker got a **newly generated** JWT secret. Old secrets are never reused, because one sits in git history.
+
 ### 11. Monorepo, keep React (not Next.js)
 - **Why:** it's built by one person and the services change together. Next.js would cost days and add nothing to an internal, login-only app.
 - [ADR-0001](../adr/0001-keep-react-vite-for-v1.md), [ADR-0003](../adr/0003-monorepo.md)

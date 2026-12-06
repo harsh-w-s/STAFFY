@@ -13,4 +13,6 @@ Interviewers like it when you know your system's weak spots.
 | The copilot pulls up to 200 tasks and counts them itself | A dedicated Spring endpoint for workload |
 | Tasks have no **priority** field, so "what should I work on?" uses deadlines only | Add priority |
 | No observability (traces, token cost dashboards) | OpenTelemetry + logging per request |
+| When the model proposes a change, the loop stops, so any explanation it would have written afterwards is lost (e.g. "what should I work on, then move it" only shows the card) | Let the model finish its text, then show the card |
+| The older frontend code has 19 lint errors (e.g. functions used before they're declared in `useEffect`) | Clean up page by page and turn lint on in CI |
 | The manager dashboard showed 0 tasks for a manager who had tasks (existing code, not yet investigated) | Investigate while seeding demo data |

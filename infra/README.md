@@ -1,7 +1,40 @@
 # infra
 
-Deployment and infrastructure files for all Staffy services.
+Runs the whole Staffy stack with Docker Compose.
 
-**Status:** empty — filled in during Milestone M0.
+## Run it
 
-Planned contents: Docker Compose files for local and production; Nginx reverse-proxy config; later AWS and Kubernetes manifests (M7, M8).
+Prerequisite: [Docker Desktop](https://www.docker.com/products/docker-desktop/), running.
+
+```bash
+cd infra
+cp .env-sample .env        # fill in passwords, a NEW JWT_SECRET (64+ chars) and LLM_API_KEY
+docker compose up -d --build
+```
+
+Open **http://localhost:3000**.
+
+```bash
+docker compose ps                 # status
+docker compose logs -f copilot    # follow one service's logs
+docker compose down               # stop (data is kept)
+docker compose down -v            # stop and DELETE all data
+```
+
+## What runs
+
+| Service | What it is | Reachable from the browser |
+|---|---|---|
+| `frontend` | Nginx serving the React build | `http://localhost:3000/` |
+| `backend` | Spring Boot | via `/api/…` (Nginx proxy) |
+| `copilot` | FastAPI copilot | via `/copilot/…` (Nginx proxy, streaming enabled) |
+| `mysql` | MySQL 8.4 for the backend | not exposed |
+| `postgres` | Postgres 16 for the copilot | not exposed |
+
+The browser only ever talks to **one address** (Nginx), so there is no cross-origin (CORS) setup to get wrong. The databases are not published to the host.
+
+## Startup order
+- MySQL and Postgres have health checks.
+- The backend waits for MySQL, and the copilot waits for Postgres.
+- The copilot runs its Alembic migrations when it starts.
+- The backend creates its tables with Hibernate (`ddl-auto=update`).
