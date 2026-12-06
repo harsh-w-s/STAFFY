@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # Per-user chat messages allowed per hour (protects the free LLM quota).
     chat_rate_limit_per_hour: int = 30
+    # Chat messages per day across ALL users (protects the free LLM quota); 0 = no cap.
+    chat_daily_limit: int = 500
     # Minutes a proposed write stays confirmable.
     pending_action_ttl_minutes: int = 15
 

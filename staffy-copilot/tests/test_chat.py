@@ -50,6 +50,7 @@ def parse_sse(body: str) -> list[dict]:
 @pytest.fixture
 async def chat(client, db):
     app.state.rate_limiter.reset()
+    app.state.daily_limiter.reset()
 
     async def send(llm, content="hi", headers=None, conversation_id=None):
         headers = headers or auth("emma", "EMPLOYEE")
@@ -227,6 +228,18 @@ async def test_rate_limit(client, chat):
         assert second.status_code == 429
     finally:
         app.state.rate_limiter.limit = 30
+
+
+async def test_daily_limit_applies_across_users(client, chat):
+    app.state.daily_limiter.limit = 1
+    try:
+        _, first = await chat(FakeLLM(say("one")), headers=auth("emma"))
+        assert first.status_code == 200
+        _, second = await chat(FakeLLM(say("two")), headers=auth("bob", "MANAGER"))
+        assert second.status_code == 429
+        assert "today" in second.json()["detail"]
+    finally:
+        app.state.daily_limiter.limit = 500
 
 
 async def test_cannot_chat_in_someone_elses_conversation(client, chat):

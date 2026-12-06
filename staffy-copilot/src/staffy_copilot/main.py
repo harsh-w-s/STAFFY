@@ -26,6 +26,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     app.state.llm = OpenAICompatibleLLM(settings)
     app.state.rate_limiter = RateLimiter(settings.chat_rate_limit_per_hour, window_seconds=3600)
+    app.state.daily_limiter = RateLimiter(settings.chat_daily_limit, window_seconds=86400)
     try:
         yield
     finally:

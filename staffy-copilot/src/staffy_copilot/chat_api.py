@@ -26,6 +26,9 @@ router = APIRouter(tags=["chat"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
+# Key for the app-wide daily cap (shared by every user).
+GLOBAL_KEY = "__all_users__"
+
 
 def _sse(event: dict[str, Any]) -> str:
     return f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
@@ -51,6 +54,13 @@ async def chat(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="You've sent a lot of messages. Please wait a bit and try again.",
             headers={"Retry-After": str(limiter.retry_after(user.username))},
+        )
+    daily = request.app.state.daily_limiter
+    if settings.chat_daily_limit > 0 and not daily.allow(GLOBAL_KEY):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="The copilot has reached today's message limit. Please try again tomorrow.",
+            headers={"Retry-After": str(daily.retry_after(GLOBAL_KEY))},
         )
 
     llm = request.app.state.llm
