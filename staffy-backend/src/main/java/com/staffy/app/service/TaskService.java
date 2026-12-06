@@ -99,6 +99,14 @@ public class TaskService {
             .findById(taskRequest.getAssignedEmployeeId())
             .orElseThrow(() -> new ResourceNotFoundException("Employee not found."));
 
+    // Managers may only assign work to their own team. This keeps "tasks I created" and the
+    // manager dashboard (which counts the team's tasks) in agreement.
+    if (currentUser.getRole() == Role.MANAGER
+        && (assignedEmployee.getManager() == null
+            || !assignedEmployee.getManager().getId().equals(currentUser.getId()))) {
+      throw new ForbiddenException("Managers can only assign tasks to their own team.");
+    }
+
     Task task = new Task();
 
     task.setTitle(taskRequest.getTitle());

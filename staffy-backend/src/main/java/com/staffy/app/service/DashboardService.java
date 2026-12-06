@@ -83,46 +83,46 @@ public class DashboardService {
 
     Long totalTeamMembers = userRepository.countByManager_Id(managerId);
 
-    Long totalTasks = taskRepository.countByAssignedEmployeeManager_Id(managerId);
+    Long totalTasks = taskRepository.countByAssignedEmployee_Manager_Id(managerId);
 
     Long activeTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatusNot(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatusNot(
                     managerId,
                     TaskStatus.DONE);
 
     Long completedTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.DONE);
 
     Long overdueTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndDeadlineBeforeAndStatusNot(
+            taskRepository.countByAssignedEmployee_Manager_IdAndDeadlineBeforeAndStatusNot(
                     managerId,
                     LocalDate.now(),
                     TaskStatus.DONE);
 
     Long openTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.OPEN);
 
     Long inProgressTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.IN_PROGRESS);
 
     Long inReviewTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.IN_REVIEW);
 
     Long resolvedTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.RESOLVED);
 
     Long doneTasks =
-            taskRepository.countByAssignedEmployeeManager_IdAndStatus(
+            taskRepository.countByAssignedEmployee_Manager_IdAndStatus(
                     managerId,
                     TaskStatus.DONE);
 

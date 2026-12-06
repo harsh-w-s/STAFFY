@@ -64,19 +64,19 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             Pageable pageable
     );
 
-    Long countByAssignedEmployeeManager_Id(Long managerId);
+    Long countByAssignedEmployee_Manager_Id(Long managerId);
 
-    Long countByAssignedEmployeeManager_IdAndStatus(
+    Long countByAssignedEmployee_Manager_IdAndStatus(
             Long managerId,
             TaskStatus status
     );
 
-    Long countByAssignedEmployeeManager_IdAndStatusNot(
+    Long countByAssignedEmployee_Manager_IdAndStatusNot(
             Long managerId,
             TaskStatus status
     );
 
-    Long countByAssignedEmployeeManager_IdAndDeadlineBeforeAndStatusNot(
+    Long countByAssignedEmployee_Manager_IdAndDeadlineBeforeAndStatusNot(
             Long managerId,
             LocalDate deadline,
             TaskStatus status
