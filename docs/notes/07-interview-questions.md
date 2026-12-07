@@ -38,7 +38,7 @@ pytest with a real Postgres, Spring mocked with `respx`, and a **fake LLM** that
 The data only flows one way, and SSE is plain HTTP: simpler, and proxy friendly.
 
 **"How is it hosted, and what did it cost?"**
-$0, and no card: Hugging Face Spaces runs one Docker container, so my image runs all five pieces inside it under supervisord. Locally it's Docker Compose, and I also built an Oracle VM + Caddy setup as a backup plan. The LLM is Gemini's free tier, protected by three layers of limits.
+$0: one free Oracle Cloud server runs the Docker Compose stack, Caddy adds HTTPS automatically, and DuckDNS gives the address. The LLM is Gemini's free tier, protected by three layers of limits.
 
 **"How can someone try it?"**
 Demo mode seeds a sample company and adds one-click "Try as Employee / Manager / Admin" logins. The data resets every night.

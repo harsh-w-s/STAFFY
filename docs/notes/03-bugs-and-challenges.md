@@ -104,12 +104,19 @@ My code grouped pieces by that number, so it glued them together: name `team_wor
 
 ---
 
+### 11. A free host that wasn't free anymore
+**What:** without a credit card for Oracle, I built a one-container version for Hugging Face Spaces. When creating the Space, it turned out Docker Spaces now need a paid plan.
+
+**Fix:** dropped that version and kept the normal 5-container setup.
+
+**Lesson:** free tiers change often. Check the provider's current sign-up page *before* building for it.
+
+---
+
 ### Smaller ones
 - **Streaming and database sessions:** a streamed reply outlives the normal request, so the chat stream opens its **own** database session.
 - **Test cleanup failed** after adding a new table with a foreign key; the new table had to be added to the `TRUNCATE` list.
 - **Streaming behind Nginx:** by default Nginx buffers responses, so the whole reply would arrive at once. `proxy_buffering off` on `/copilot/` fixes it. I verified it by checking that the events arrived seconds apart.
 - **Creating an admin or manager crashed:** `POST /users` always looked up a manager, even when none was given. Now only employees need a manager.
-- **One container, five programs:** Nginx, MySQL and Postgres usually expect root and system folders. On Hugging Face everything runs as a normal user, so each one is pointed at `/tmp` for data, sockets and temp files.
-- **Login blocked by CORS behind a proxy:** the browser's Origin is `https://…hf.space`, but Spring sees plain `http` behind the proxy, so it treats even same-site calls as cross-origin. The container reads `SPACE_HOST` (set by Hugging Face) and allows exactly that address.
 - **Nginx "429" pages were HTML:** the app expects JSON errors. An `error_page 429` block returns `{"detail": …}`, so the chat shows a readable message.
 - **Demo data looked fresh everywhere:** Hibernate sets `updatedAt` to "now" on insert, so no seeded task looked stuck. The seeder backdates it with one SQL update after saving.

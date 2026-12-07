@@ -64,11 +64,10 @@ Each entry gives **what I chose → why → what it costs**.
 - **Safety:** the one-click login endpoint only exists in demo mode and can only log in as the 3 fixed demo accounts. Demo mode is off by default.
 - **Cost:** a visitor's changes vanish at the next reset; that's intended.
 
-### 16. Hosting: Hugging Face Spaces, everything in one container ($0, no card)
-- **What:** Hugging Face runs one Docker container for free. My image runs all five pieces inside it (MySQL, Postgres, Spring, copilot, Nginx), kept alive by **supervisord**, a small process manager. HTTPS and the address come free.
-- **Why:** the plan was a free Oracle server, but it needs a credit card. Other free hosts give 512 MB, and the stack needs ~3 GB.
-- **Cost:** data resets on restart (demo mode re-seeds it), and the Space sleeps after 48 h without visitors (1–2 min to wake). Docker Compose is still how it runs locally.
-- **Backup plan:** the Oracle + Caddy setup is built and documented as option B. Records: [ADR-0006](../adr/0006-host-demo-on-hugging-face-spaces.md), [ADR-0005](../adr/0005-host-on-oracle-free-tier-with-caddy.md)
+### 16. Hosting: Oracle's free server + Caddy + DuckDNS ($0)
+- **What:** one free Oracle Cloud ARM server runs the same Docker Compose stack. Caddy sits in front and gets an HTTPS certificate automatically, and DuckDNS gives a free web address.
+- **Why:** the free "platform" hosts (Render, Koyeb) give 512 MB and put apps to sleep; this stack needs ~3 GB. Oracle's free server has up to 24 GB.
+- **Cost:** I manage the server myself; Oracle may reclaim it if it sits idle. Formal record: [ADR-0005](../adr/0005-host-on-oracle-free-tier-with-caddy.md)
 
 ### 17. Three layers of limits for a public demo
 - **Per IP (Nginx):** 6 chat messages a minute, 10 logins a minute.

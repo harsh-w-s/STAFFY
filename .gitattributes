@@ -1,3 +1,2 @@
-# Shell scripts and container configs must keep Unix line endings (they run on Linux).
+# Shell scripts run on Linux servers and must keep Unix line endings.
 *.sh text eol=lf
-infra/hf/** text eol=lf

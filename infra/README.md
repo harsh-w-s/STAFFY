@@ -35,10 +35,7 @@ The browser only ever talks to **one address** (Nginx), so there is no cross-ori
 
 ## Production
 
-- **Public demo:** Hugging Face Spaces, one all-in-one container: [`hf/`](hf/).
-- **Own server:** `docker-compose.prod.yml` adds Caddy in front for HTTPS.
-
-Step-by-step guides for both: **[DEPLOY.md](DEPLOY.md)**.
+`docker-compose.prod.yml` adds Caddy in front for HTTPS. Step-by-step guide for a free Oracle Cloud server: **[DEPLOY.md](DEPLOY.md)**.
 
 ## Demo mode
 
