@@ -1,6 +1,6 @@
 # ADR-0005: Host the demo on Oracle Cloud Always Free, with Caddy for HTTPS
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0006](0006-host-demo-on-hugging-face-spaces.md) (no credit card available). The Oracle setup still works and is kept as option B in `infra/DEPLOY.md`.
 - **Date:** 2026-12-07
 
 ## Context

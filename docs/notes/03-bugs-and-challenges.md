@@ -93,10 +93,23 @@ My code grouped pieces by that number, so it glued them together: name `team_wor
 
 ---
 
+### 10. Docker Desktop wouldn't start
+**What:** Docker Desktop crashed at startup with "The file cannot be accessed by the system".
+
+**Why:** a leftover Unix socket file (`docker-secrets-engine\engine.sock`) from an earlier session. Windows couldn't open or delete it, so Docker couldn't create a new one.
+
+**Fix:** renamed the folder that held it; Docker created a fresh one and started.
+
+**Lesson:** read the tool's own log (`AppData\Local\Docker\log`) instead of guessing; the exact error was there.
+
+---
+
 ### Smaller ones
 - **Streaming and database sessions:** a streamed reply outlives the normal request, so the chat stream opens its **own** database session.
 - **Test cleanup failed** after adding a new table with a foreign key; the new table had to be added to the `TRUNCATE` list.
 - **Streaming behind Nginx:** by default Nginx buffers responses, so the whole reply would arrive at once. `proxy_buffering off` on `/copilot/` fixes it. I verified it by checking that the events arrived seconds apart.
 - **Creating an admin or manager crashed:** `POST /users` always looked up a manager, even when none was given. Now only employees need a manager.
+- **One container, five programs:** Nginx, MySQL and Postgres usually expect root and system folders. On Hugging Face everything runs as a normal user, so each one is pointed at `/tmp` for data, sockets and temp files.
+- **Login blocked by CORS behind a proxy:** the browser's Origin is `https://…hf.space`, but Spring sees plain `http` behind the proxy, so it treats even same-site calls as cross-origin. The container reads `SPACE_HOST` (set by Hugging Face) and allows exactly that address.
 - **Nginx "429" pages were HTML:** the app expects JSON errors. An `error_page 429` block returns `{"detail": …}`, so the chat shows a readable message.
 - **Demo data looked fresh everywhere:** Hibernate sets `updatedAt` to "now" on insert, so no seeded task looked stuck. The seeder backdates it with one SQL update after saving.
